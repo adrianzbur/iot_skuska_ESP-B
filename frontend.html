@@ -2,16 +2,16 @@
 <html lang="sk">
 <head>
     <meta charset="UTF-8">
-    <title>Ovládanie LED</title>
+    <title>Ovládanie spínača</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 480px; margin: 3em auto; padding: 1em; text-align: center; }
         h1 { color: #333; }
         button {
             font-size: 1.5em; padding: 1em 2em; border: 0; border-radius: 8px;
-            background: #2563eb; color: white; cursor: pointer;
+            background: #dc2626; color: white; cursor: pointer;
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
-        button:hover { background: #1d4ed8; }
+        button:hover { background: #b91c1c; }
         .stav-on { color: #16a34a; font-weight: bold; }
         .stav-off { color: #6b7280; }
         .indikator {
@@ -23,23 +23,23 @@
     </style>
 </head>
 <body>
-    <h1>Ovládanie LED na ESP32</h1>
+    <h1>Ovládanie spínača LED</h1>
     <div id="indikator" class="indikator off"></div>
-    <p>Aktuálny stav: <span id="stav" class="stav-off">načítavam...</span></p>
-    <button id="btn">Prepnúť LED</button>
+    <p>Stav: <span id="stav" class="stav-off">načítavam...</span></p>
+    <button id="btn">Prepnúť spínač</button>
 
     <script>
         const btn = document.getElementById("btn");
         const stavEl = document.getElementById("stav");
         const indikator = document.getElementById("indikator");
 
-        function zobraz(stav) {
-            if (stav) {
-                stavEl.textContent = "ZAPNUTÁ";
+        function zobraz(zapnuty) {
+            if (zapnuty) {
+                stavEl.textContent = "ZAPNUTÝ";
                 stavEl.className = "stav-on";
                 indikator.className = "indikator on";
             } else {
-                stavEl.textContent = "VYPNUTÁ";
+                stavEl.textContent = "VYPNUTÝ";
                 stavEl.className = "stav-off";
                 indikator.className = "indikator off";
             }
@@ -47,18 +47,18 @@
 
         async function aktualizuj() {
             try {
-                const r = await fetch("/api/led-stav");
+                const r = await fetch("/api/spinac");
                 const d = await r.json();
-                zobraz(d.stav);
+                zobraz(d.zapnuty);
             } catch (e) {
                 stavEl.textContent = "chyba spojenia";
             }
         }
 
         btn.onclick = async () => {
-            const r = await fetch("/api/led-prepni", { method: "POST" });
+            const r = await fetch("/api/spinac/prepnut", { method: "POST" });
             const d = await r.json();
-            zobraz(d.stav);
+            zobraz(d.zapnuty);
         };
 
         aktualizuj();
